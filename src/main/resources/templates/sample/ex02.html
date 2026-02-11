@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns = "http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<title>ex02</title>
+</head>
+<body>
+	<h2>ex02</h2>
+	<p>viewDto 출력 :<br>
+		&emsp;&emsp;<span th:text = "${viewDto.name}"></span><br>
+		&emsp;&emsp;<span th:text = "${viewDto.age}"></span>
+		<!-- 
+			viewDto.name 변수에 저장된 값을 text형식으로 출력
+			<span></span> 태그 사이에 값이 출력이된다.
+		 -->
+	</p>
+	<p>viewDto 속성, name 변수에 저장된 값을 출력하시오.</p>
+	<p>th: 은 타입리프를 사용하는 방법</p>
+</body>
+</html>

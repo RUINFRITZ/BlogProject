@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th = "http://www.thymeleaf.org">
+<head th:replace = "sample/fragment/header :: common-header('메인페이지')"></head>
+<body>
+	<div th:insert = "sample/fragment/header :: navigation"></div>
+	<div th:replace = "sample/fragment/header :: navigation"></div>
+	<main>
+		<h1>으앙앙아 !</h1>
+		<h2>Utility Objects</h2>
+		<p>thymeleaf는 다양한 내장 유틸리티 객체를 제공한다.</p>
+		<!-- 문자열 처리 -->
+		<p th:text = "${#strings.toUpperCase(name)}">대문자</p>			
+		<p th:text = "${#strings.substring(name, 0, 3)}">자르기</p>			
+		<p th:text = "${#strings.isEmpty(message)}">빈 문자열</p>			
+		<!-- #numbers : 숫자처리 -->
+		<p th:text = "${#numbers.formatDecimal(price, 1, 2)}">10</p>
+		<!-- 날짜처리 -->
+		<p th:text = "${#dates.format(today, 'yyyy-MM-dd')}">2026-01-29</p>
+		<!-- 리스트 처리 -->
+		<p th:text = "${#lists.size(users)}">리스트 크기</p>
+		<p th:if = "${#lists.isEmpty(users)}">빈 리스트</p>
+		<!-- 앱 -->
+		<p th:text = "${#maps.size(map)}">맵 크기</p>
+		<!-- 객체 null 체크 -->
+		<p th:if = "${#objects.nullSafe(user, null) != null}">사용자 존재</p>
+		<!-- nullSafe(객체, 기본값)
+			첫번째 인자가 null이면 두번째 인자 반환 
+			첫번째 인자가 null이 아니면 첫번째 인자 반환
+		 -->
+	</main>
+</body>
+</html>

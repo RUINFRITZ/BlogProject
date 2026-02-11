@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th = "http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<title>Condition</title>
+<style>
+	.active {
+		color : #f00;
+	}
+	.error {
+		color : #00f;
+	}
+</style>
+</head>
+<body>
+	<!-- th:if 조건이 true일 때 표시 -->
+	<p th:if = "${user.age >= 18}">성인입니다.</p>
+	<!-- th:unless 조건이 false일 때 표시 -->
+	<p th:unless = "${user.age >= 18}">미성년입니다.</p>
+	<!-- Null Check -->
+	<div th:if = "${user != null}">
+		<p th:text = "${user.name}">사용자 이름</p>
+	</div>
+	<!-- Emply String Check -->
+	<p th:if = "${not #strings.isEmpty(message)}">메시지가 있다.</p>
+	
+	<!-- Switch-case -->
+	<div th:switch = "${user.role}">
+		<p th:case = "ADMIN">관리자</p>
+		<p th:case = "USER">사용자</p>
+		<p th:case = "GUEST">게스트</p>
+		<p th:case = "*">기타</p>
+	</div>
+	
+	<ul>
+		<li th:each = "item : ${items}" th:text = "${item}"></li>
+	</ul>
+	
+	<!-- 인덱스와 함께 사용하는 반복문 -->
+	<table >
+		<tr style = "text-align : center;">
+			<td>인덱스번호</td>
+			<td>번호</td>
+			<td>이름</td>
+			<td>나이</td>
+			<td>권한</td>
+			<td>첫번째여부&nbsp;</td>
+			<td>마지막여부</td>
+			<td>짝수/홀수</td>
+		</tr>
+		<tr th:each="user, stat : ${users}">
+			<td th:text = "${stat.index}" style = "text-align : center;"></td>
+			<td th:text = "${stat.count}"></td>
+			<td th:text = "${user.name}"></td>
+			<!-- <td th:text = "${user.age}"></td>  -->
+			<td>[[${user.age}]]</td>
+			<td th:text = "${user.role}">&nbsp;</td>
+			<td th:text = "${stat.first}?'첫번째':''"></td>
+			<td th:text = "${stat.last}?'마지막':''"></td>
+			<td th:text = "${stat.even}?'짝수':'홀수'" style = "text-align : center;"></td>
+		</tr>
+	</table>	
+	
+	<div th:each = "e : ${map}">
+		<p th:text = "${e.key} + ':' + ${e.value}">키 : 값</p>
+	</div>
+	
+	<!-- 속성 설정 -->
+	<div>
+		<input type = "text" th:value = "${user.name}">
+	</div>
+	
+	<!-- 여러 속성 한번에 -->
+	<div>
+		<img th:src = "@{/images/haerin.jpg}" th:alert = "${title}">
+	</div>
+	<div>
+		<input type = "text" th:attr = "value = ${user.name}, placeholder = ${message}">
+	</div>
+	
+	<!-- 조건부 속성 -->
+ 	<div>
+		<button th:disabled = "${!canSubmit}">전송</button>
+	</div>
+	
+	<div th:class = "${active}?'active':'inactive'">상태</div>
+	
+	<!-- 클래스 추가 -->
+	<div th:classappend = "${error}?'error':''">에러</div>
+	<div>
+		<input type = "checkbox" th:checked = "${agreed}">
+	</div>
+	
+</body>
+</html>

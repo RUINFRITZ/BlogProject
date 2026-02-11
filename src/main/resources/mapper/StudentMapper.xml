@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+ "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+   namespace : 어떤 mapper 인터페이스와 연결할지를 지정
+-->
+<mapper namespace="com.blog.mapper.StudentMapper">
+
+<!--
+   id : Mapper 인터페이스의 메서드이름과 정확히 일치해야 됨
+   useGeneratedKeys="true" auto_increment 사용. 유일한 번호가 자동저장
+   keyProperty="id" Student class에 있는 id 멤버변수를 의미하고
+   setId 메서드를 이용하여 id에 insert 한 값이 자동 저장된다
+ -->
+   <insert id="insertStuent" parameterType="com.blog.domain.Student" 
+      useGeneratedKeys="true" keyProperty="id">
+      insert into student (name,age, major, file_path, file_name, file_size) 
+      values (#{name},#{age},#{major},#{filePath},#{fileName},#{fileSize})
+   </insert>
+   
+   <select id="selectAllStudents" resultType="com.blog.domain.Student">
+      select * from student order by id asc
+   </select>
+   
+   <select id="selectStudentById" parameterType="int"  resultType="com.blog.domain.Student">
+      select * from student where id = #{id}
+   </select>
+   
+   <update id="updateStudent" parameterType="com.blog.domain.Student">
+      update student set 
+         name=#{name},
+         age=#{age},
+         major=#{major},
+         file_path = #{filePath},
+         file_name = #{fileName},
+         file_size = #{fileSize} 
+      where id=#{id}
+   </update>
+   
+   <delete id="deleteStudent" parameterType="int">
+      delete from student where id=#{id}
+   </delete>
+</mapper>

@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html xmlns:th  = "http://www.thymeleaf.org"
+      xmlns:sec = "http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>학생 관리 시스템</title>
+    <style>
+        /* 전체 페이지 스타일 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: '맑은 고딕', Arial, sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #4CAF50;
+        }
+        
+        /* 폼 영역 스타일 */
+        .form-section {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 0px;
+        }
+        
+        .form-section h2 {
+            color: #4CAF50;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: bold;
+        }
+        
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+        
+        /* 버튼 스타일 */
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            margin-right: 10px;
+            transition: all 0.3s;
+        }
+        
+        .btn-add {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        .btn-add:hover {
+            background-color: #45a049;
+        }
+        
+        .btn-search {
+            background-color: #2196F3;
+            color: white;
+        }
+        
+        .btn-search:hover {
+            background-color: #0b7dda;
+        }
+        
+        .btn-update {
+            background-color: #ff9800;
+            color: white;
+            padding: 10px 20px;
+            font-size: 12px;
+        }
+        
+        .btn-update:hover {
+            background-color: #e68900;
+        }
+        
+        .btn-delete {
+            background-color: #f44336;
+            color: white;
+            padding: 10px 20px;
+            font-size: 12px;
+        }
+        
+        .btn-delete:hover {
+            background-color: #da190b;
+        }
+        
+        .btn-reset {
+            background-color: #9E9E9E;
+            color: white;
+        }
+        
+        .btn-reset:hover {
+            background-color: #757575;
+        }
+        
+        /* 테이블 스타일 */
+        .table-section {
+            margin-top: 30px;
+        }
+        
+        .table-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        
+        th {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+        }
+        
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        /* 메시지 스타일 */
+        .message {
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            display: none;
+        }
+        
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        /* 빈 데이터 메시지 */
+        .no-data {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+    	<!-- 사용자 정보 및 로그아웃 추가 -->
+        <div style="text-align: right; margin-bottom: 20px; padding: 10px; background: #f0f0f0; border-radius: 5px;">
+            <span sec:authentication="principal.nickname" style="font-weight: bold; margin-right: 20px;"></span>
+            <span sec:authentication="name" style="color: #666; margin-right: 20px;"></span>
+            <span sec:authentication="authorities" style="color: #666; margin-right: 20px;"></span>
+            <a href="/logout" style="color: #f44336; text-decoration: none; font-weight: bold;">로그아웃</a>
+        </div>
+    
+        <h1>📚 학생 관리 시스템</h1>
+        
+        <!-- 학생 추가/수정 폼 -->
+        <div class="form-section">
+            <h2 id="formTitle">✏️ 학생 추가</h2>
+            <form id="studentForm">
+                <!-- 수정 시 사용할 hidden input (ID 저장용) -->
+                <input type="hidden" id="studentId">
+                
+                <div class="form-group">
+                    <label for="name">이름 *</label>
+                    <input type="text" id="name" placeholder="예: 김철수" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="age">나이 *</label>
+                    <input type="number" id="age"  placeholder="예: 20" min="1" max="100" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="major">전공 *</label>
+                    <input type="text" id="major" placeholder="예: 컴퓨터공학" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="file">첨부파일(선택) *</label>
+                    <input type="file" id="file">
+                    <div class="file-info" id="existingFile"></div>
+                </div>
+                
+                <button type="submit" class="btn-add" id="submitBtn">추가하기</button>
+                <button type="button" class="btn-reset" onclick="resetForm()">초기화</button>
+            </form>
+        </div>
+        
+        <div class="form-section">
+            <h2>🔍 학생 검색 (ID로 검색)</h2>
+            <div style="display: flex; gap: 10px;">
+                <input type="number" id="searchId" placeholder="학생 ID 입력" style="flex: 1;">
+                <button class="btn-search" onclick="searchStudent()">검색</button>
+                <button class="btn-reset" onclick="loadAllStudents()">전체 보기</button>
+            </div>
+        </div>
+        
+        <!-- 메시지 표시 영역 -->
+        <div id="message" class="message"></div>
+        
+        <!-- 학생 목록 테이블 -->
+        <div class="table-section">
+            <h2>👥 학생 목록</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>이름</th>
+                        <th>나이</th>
+                        <th>전공</th>
+                        <th>첨부파일</th>
+                        <th>관리</th>
+                    </tr>
+                </thead>
+                <tbody id="studentList">
+                    <!-- JavaScript로 동적으로 추가됨 -->
+                    <tr>
+                        <td colspan="5" class="no-data">데이터를 불러오는 중...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <!-- 
+    <script>
+    
+       /* window.onload = function() {
+          loadAllStudents();
+       };
+       
+       /**
+       학생 추가 / 수정
+       폼 제출시 호출됨
+       */
+       document.getElementById('studentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+          //입력값 가져오기
+          const id = document.getElementById('studentId').value;
+          const name = document.getElementById('name').value;
+          const age = document.getElementById('age').value;
+          const major = document.getElementById('major').value;
+          
+          //학생 객체 생성
+          const student = {
+                name: name,
+                age: parseInt(age),
+                major: major
+          };
+          
+          //ID가 있으면 수정, 없으면 추가
+          if(id) {
+             updateStudent(id, student);
+          }else{
+             addStudent(student);
+          }
+       });
+          
+          /* 학생 추가 함수
+             fetch: 서버에 post 요청을 보냄
+             JSON.stringify : 자바스크립트 객체를 JSON 문자열로 반환
+          */
+          
+          function addStudent(student) {
+                fetch('/student/api/insert', {
+                   method: 'post',
+                   headers: {
+                      'Content-Type': 'application/json' //JSON 형식으로 전송
+                   },
+                   body: JSON.stringify(student) //객체를 JSON문자열로 변환
+                })
+                .then(response => response.json()) //응답을 JSON으로 받아서 자바스크립트 객체로 자동 저장
+                .then(data => {
+                   showMessage('학생 추가 완료! ID: '+data.id, 'success');
+                   resetForm(); //폼 초기화
+                   loadAllStudents();
+                })
+                .catch(error => {
+                   showMessage('추가실패: '+error,'error');
+                });
+             }
+          
+          //전체 학생 조회. get 요청으로 서버에서 데이터 가져오기
+          
+          function loadAllStudents() {
+             fetch('/student/api/list') //서버 호출
+                .then(response => response.json()) //서버로 부터 넘어오는 데이텋 형식은 JSON이고 자바스크립트 객체로 자동 변환
+                .then(data => { //자바스크립트 객체로 변환된 데이터를 data 변수에 저장
+                   displayStudents(data); //메서드로 출력하고픈 data 객체를 보낸다
+                })
+                .catch(error => {
+                   showMessage('조회실패'+error, 'error');
+                });
+          }
+          
+          //특정 학생 조회
+          
+          function searchStudent() {
+             const id = document.getElementById("searchId").value; //검색하고 싶은 id를 가져온다
+             if(!id) {
+                alert("학생 id 입력");
+                return;
+             }
+             
+             fetch('/student/api/'+id)
+                .then(r => {
+                   if(!r.ok) { //http status 값 200 먼저 검사
+                      throw new Error("학생을 찾을 수 없어요");
+                   }
+                   return r.json(); //정상일 때 json->js 객체로 변환
+                })
+                .then(data => {
+                   displayStudents([data]); //배열[ ]로 감싸서 전달
+                   showMessage('ID : '+id + '번 학생을 찾았습니다','success');
+                })
+                .catch(error => {
+                   showMessage(error.message,'error');
+                });
+             
+             
+          }
+          
+          //수정 버튼 클릭시 폼에 데이터 채우기
+          function editStudent(id,name,age,major) {
+             document.getElementById('studentId').value = id;
+             document.getElementById('name').value = name;
+             document.getElementById('age').value = age;
+             document.getElementById('major').value = major;
+             
+             //폼 제목 변경
+             document.getElementById('formTitle').textContent = '✏️ 학생 수정 (ID: ' + id + ')';
+               document.getElementById('submitBtn').textContent = '수정하기';
+               document.getElementById('submitBtn').className = 'btn-update';
+             
+             //폼 위치로 스크롤
+             window.scrollTo({top:0, behavior: 'smooth'});
+          }
+          
+          //실제로 수정 처리
+          function updateStudent(id, student) {
+             fetch('/student/api/'+id, {
+                method: 'PUT',
+                headers: {
+                   'Content-Type':'application/json'
+                },
+                body:JSON.stringify(student)
+             })
+             .then(r => r.json())
+             .then(data => {
+                showMessage('학생정보 수정 완료','success');
+                resetForm();
+                loadAllStudents();
+             })
+          };
+          
+          //삭제
+          function deleteStudent(id) {
+             if(!confirm('정말 삭제??')) {
+                return;
+             }
+             fetch('/student/api/'+id, {
+                method:'DELETE'
+             })
+             .then(r => r.text())
+             .then(data => {
+                showMessage('삭제완료','success');
+                loadAllStudents();
+             })
+             .cathc(error => {
+                showMessage('삭제실패 : '+error,'error');
+             })
+          }
+          
+          //폼 초기화
+          function resetForm() {
+             document.getElementById('studentForm').reset();
+             document.getElementById('studentId').value='';
+             document.getElementById('formTitle').textContent = '✏ 학생 추가';
+             document.getElementById('submitBtn').textContent = '추가하기';
+             document.getElementById('submitBtn').className = 'btn-add';
+          }
+          
+          //학생 목록 테이블에 표시
+          function displayStudents(students) {
+             const tbody = document.getElementById('studentList'); //$("#studentList") jQuery와 같다
+             tbody.innerHTML = ''; //기존 내용 삭제
+             if(students.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="no-data">등록된 학생이 없다</td></tr>';
+                return;
+             }
+             students.forEach(student => {  // ` (백틱) : 가독성이 좋게 코딩하고 싶을때 사용
+                const row = `
+                        <tr>
+                            <td>${student.id}</td>
+                            <td>${student.name}</td>
+                            <td>${student.age}</td>
+                            <td>${student.major}</td>
+                            <td>
+                                <button class="btn-update" onclick="editStudent(${student.id}, '${student.name}', ${student.age}, '${student.major}')">수정</button>
+                                <button class="btn-delete" onclick="deleteStudent(${student.id})">삭제</button>
+                            </td>
+                        </tr>
+                    `;
+                tbody.innerHTML += row;
+             })
+          }
+          
+          /*
+          메세지 표시
+          */
+          function showMessage(message, type) {
+             const messageDiv = document.getElementById('message');
+             messageDiv.textContent = message;
+             messageDiv.className = 'message '+ type;
+             messageDiv.style.display = 'block';
+             
+             //3초후 자동으로 숨김
+             setTimeout(() => {
+                messageDiv.style.display = 'none';
+             }, 3000);
+          } */
+
+    </script>
+    -->
+    <script>
+    window.onload = () => {
+        loadAllStudents();
+    };
+
+    // 학생 추가 / 수정
+    document.getElementById('studentForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const id = document.getElementById('studentId').value;
+        const name = document.getElementById('name').value;
+        const age =  parseInt(document.getElementById('age').value);
+        const major =  document.getElementById('major').value;
+        const fileInput = document.getElementById('file');
+        const file = fileInput.files[0]; //첨부파일 선택 파일
+        
+        /* const student = {
+              
+        }; */
+        
+        const formData = new FormData(); 
+        formData.append('name', name);
+        formData.append('age', age);
+        formData.append('major', major);
+        
+        if(file) {
+           formData.append('file', file);
+        }
+        
+        if (id) {
+           //수정
+            //await updateStudent(id, student);
+           await updateStudentWithFile(id, formData);
+        } else {
+           //추가
+            //await addStudent(student);
+           await addStudentWithFile(formData);
+        }
+    });
+
+ // 학생 추가
+    async function addStudentWithFile(formData) {
+        try {
+            const response = await fetch('/student/api/file/insert', {
+                method: 'POST',
+                body: formData //Content-type 은 formData가 자동 설정을 한다
+            });
+            const data = await response.json();
+            showMessage('학생 추가 완료! ID: ' + data.id, 'success');
+            resetForm();
+            await loadAllStudents();
+            
+            setTimeout(() => {
+                const lastRow = document.querySelector('#studentList tr:last-child');
+                
+                if (lastRow) {
+                    lastRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    
+                    lastRow.style.transition = "background-color 0.5s";
+                    lastRow.style.backgroundColor = "#e8f5e9";
+                    setTimeout(() => lastRow.style.backgroundColor = "white", 1000);
+                }
+            }, 100);
+            
+        } catch (error) {
+            showMessage('추가 실패: ' + error, 'error');
+        }
+    }
+ 
+ 
+    // 학생 추가
+    async function addStudent(student) {
+        try {
+            const response = await fetch('/student/api/file/insert', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(student)
+            });
+
+            const data = await response.json();
+            showMessage('학생 추가 완료! ID: ' + data.id, 'success');
+            resetForm();
+            await loadAllStudents();
+            setTimeout(() => {
+                const lastRow = document.querySelector('#studentList tr:last-child');
+                
+                if (lastRow) {
+                    lastRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    
+                    lastRow.style.backgroundColor = '#e8f5e9';
+                }
+            }, 100);
+        } catch (error) {
+            showMessage('추가 실패: ' + error, 'error');
+        }
+    }
+
+    // 전체 학생 조회
+    async function loadAllStudents() {
+        try {
+            const response = await fetch('/student/api/list');
+            const data = await response.json();
+            displayStudents(data);
+        } catch (error) {
+            showMessage('조회 실패: ' + error, 'error');
+        }
+    }
+
+    // 특정 학생 조회
+    async function searchStudent() {
+        const id = document.getElementById("searchId").value;
+        if (!id) {
+            alert("학생 id 입력");
+            return;
+        }
+
+        try {
+            const response = await fetch('/student/api/' + id);
+            if (!response.ok) {
+                throw new Error("학생을 찾을 수 없어요");
+            }
+            const data = await response.json();
+            displayStudents([data]);
+            showMessage(`ID ${id}번 학생을 찾았습니다`, 'success');
+        } catch (error) {
+            showMessage(error.message, 'error');
+        }
+    }
+
+    // 수정 버튼 클릭
+    function editStudent(id, name, age, major,fileName) {
+        document.getElementById('studentId').value = id;
+        document.getElementById('name').value = name;
+        document.getElementById('age').value = age;
+        document.getElementById('major').value = major;
+        
+        //기존 파일명 표시
+        const existingFile = document.getElementById('existingFile');
+        
+        if(fileName) {
+           existingFile.innerHTML = '기존 파일 : <strong>'+fileName+'</strong>(새 파일선택시 교체됨)';
+        }else{
+           existingFile.innerHTML='';
+        }
+
+        document.getElementById('formTitle').textContent = `✏️ 학생 수정 (ID: ${id})`;
+        document.getElementById('submitBtn').textContent = '수정하기';
+        document.getElementById('submitBtn').className = 'btn-update';
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 실제 수정 처리
+    async function updateStudentWithFile(id, formData) {
+        try {
+            const response = await fetch('/student/api/file/' + id, {
+                method: 'PUT',
+                body: formData
+            });
+
+           if(!response.ok) {
+              throw new Error('서버 오류');
+           }
+           
+            showMessage('학생정보 수정 완료', 'success');
+            resetForm();
+            loadAllStudents();
+        } catch (error) {
+            showMessage('수정 실패: ' + error, 'error');
+        }
+    }
+    
+    async function updateStudent(id, student) {
+        try {
+            const response = await fetch('/student/api/' + id, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(student)
+            });
+
+            await response.json();
+            showMessage('학생정보 수정 완료', 'success');
+            resetForm();
+            loadAllStudents();
+        } catch (error) {
+            showMessage('수정 실패: ' + error, 'error');
+        }
+    }
+
+ // 삭제
+    async function deleteStudent(id) {
+        if (!confirm(' * 정말 삭제하시겠습니까?')) return;
+
+        try {
+            // await 앞에 'const response =' 를 꼭 붙여야 함
+            // 그래야 밑에서 response.ok를 검사할 수 있음
+            const response = await fetch('/student/api/file/' + id, { 
+               method: 'DELETE' 
+            });
+            
+            if(!response.ok) {
+               throw new Error(' * 서버 오류가 발생했습니다.');
+            }
+            
+            showMessage(' - 삭제 완료', 'success');
+            loadAllStudents();
+        } catch (error) {
+            console.error(error);
+            showMessage(' * 삭제 실패: ' + error, 'error');
+        }
+    }
+
+    // 폼 초기화
+    function resetForm() {
+        document.getElementById('studentForm').reset();
+        document.getElementById('studentId').value = '';
+        document.getElementById('formTitle').textContent = '✏ 학생 추가';
+        document.getElementById('submitBtn').textContent = '추가하기';
+        document.getElementById('submitBtn').className = 'btn-add';
+    }
+
+    
+ // ⭐⭐ 이거 꼭 추가 ⭐⭐
+    function isImageFile(fileName) {
+        if (!fileName) return false;
+        return /\.(jpg|jpeg|png|gif|webp)$/i.test(fileName);
+    }
+ 
+    
+    // 학생 목록 출력
+    function displayStudents(students) {
+        const tbody = document.getElementById('studentList');
+        tbody.innerHTML = '';
+
+        if (students.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5">등록된 학생이 없다</td></tr>';
+            return;
+        }
+
+        students.forEach(student => {
+           //파일 정보 표시
+           let fileCell = '';
+           if(student.fileName) {
+              const fileSize = formatBytes(student.fileSize);
+              
+              
+              let preview = '';
+               if (isImageFile(student.fileName)) {
+                   preview = `
+                       <img src="/student/file/image/${student.id}"
+                            style="width:80px; height:auto; display:block; margin-bottom:5px;">
+                   `;
+               }
+               
+              
+              fileCell = `
+                 ${preview}
+                       <div>
+                          ${student.fileName}
+                          <br>
+                          <span class="badge-file">${fileSize}</span>
+                          <button class="btn-download" onclick="downloadFile(${student.id})">다운로드</button>
+                       </div>
+                       `;
+           }else{
+              fileCell = '<span class="badge-none">파일 없음</span>';
+           }
+            tbody.innerHTML += `
+                <tr>
+                    <td>${student.id}</td>
+                    <td>${student.name}</td>
+                    <td>${student.age}</td>
+                    <td>${student.major}</td>
+                    <td>${fileCell}</td>
+                    <td>
+                        <button class="btn-update"
+                            onclick="editStudent(${student.id}, '${student.name}', ${student.age}, '${student.major}','${student.fileName}')">
+                            수정
+                        </button>
+                        <button class="btn-delete"
+                            onclick="deleteStudent(${student.id})">
+                            삭제
+                        </button>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    
+    //파일 크기 포멧팅
+    function formatBytes(bytes) {
+       if(!bytes) return '0B'; //0 또는 null 이면
+       const k = 1024; //1kb = 1024B
+       const sizes = ['B','KB','MB','GB']; //단위를 배열에 저장
+       const i = Math.floor(Math.log(bytes) / Math.log(k)); //Math.floor 소수점을 버림. 단위 초과 방지
+       return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' '+sizes[i];
+       //Math.pow(k, i) => bytes / (1024^i)
+       //toFixed(2) 소수점 2자리로 자르기
+       //parseFloat()  숫자로 다시 변환
+       //sizes[i] 단위 붙여서 반환
+       //0처리->단위결정->크기환산->소수점정리->단위 붙여서 반환 과정으로 처리하라 는 뜻
+    }
+    
+    
+    // 메시지 표시
+    function showMessage(message, type) {
+        const messageDiv = document.getElementById('message');
+        messageDiv.textContent = message;
+        messageDiv.className = 'message ' + type;
+        messageDiv.style.display = 'block';
+
+        setTimeout(() => {
+            messageDiv.style.display = 'none';
+        }, 2222);
+    }
+</script>
+  
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th = "http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<!-- 공통 head -->
+	<th:block th:replace = "~{sample/fragment/layout :: common-head}"></th:block>
+	<title>회사소개 - MyWebsite</title>
+</head>
+<body>
+	<div th:replace = "~{sample/fragment/header :: header}"></div>
+	
+	<main class = "content" style = "text-align : center;">
+		<h1>회사소개</h1>
+		<p>혁신적인 기업</p>
+		<p>우리의 비전은</p>
+		<p>세상을 바꾸는 코딩 입니다.</p>
+		<p>열정적인 개발자들로 구성되어 있습니다.</p>
+	</main>
+	
+	<th:block th:replace = "~{sample/fragment/footer :: footer}"></th:block>
+	
+	<th:block th:replace = "~{sample/fragment/layout :: common-scripts}"></th:block>
+</body>
+</html>

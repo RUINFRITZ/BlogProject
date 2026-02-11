@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th = "http://thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Thymeleaf Attribute Print : Variable 표현식</title>
+</head>
+<body>
+	<div th:object = "${user}">
+		<p th:text="*{name}">이름</p>
+		<p th:text="*{age}">나이</p>
+		<p th:text="*{role}">권한</p>
+	</div>
+	<div>
+		<p th:text="${user.name}">이름</p>
+		<p th:text="${user.age}">나이</p>
+		<p th:text="${user.role}">권한</p>
+	</div>
+</body>
+</html>

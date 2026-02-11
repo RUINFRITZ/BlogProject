@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th = "http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Print Messages</title>
+</head>
+<body>
+	<p th:text="#{greeting}">기본 인사말</p>
+	<p th:text="#{welcome.message(${user.name})}">환영 메시지</p>
+</body>
+</html>
